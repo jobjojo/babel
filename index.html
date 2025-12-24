@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Library of Babel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+        .font-serif {
+            font-family: 'Merriweather', serif;
+        }
+        .babel-page {
+            line-height: 1.6;
+            letter-spacing: 0.05em;
+            word-break: break-all;
+            white-space: pre-wrap;
+            text-align: justify;
+            column-count: 2;
+            column-gap: 2rem;
+        }
+        @media (max-width: 768px) {
+            .babel-page {
+                column-count: 1;
+            }
+        }
+        .tab-active {
+            border-color: #f59e0b; /* amber-500 */
+            color: #f59e0b;
+        }
+        input[type="text"], input[type="number"], textarea {
+            background-color: #2c2c2c;
+            border: 1px solid #444;
+            color: #e0e0e0;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.5);
+        }
+        .btn {
+            background-color: #f59e0b;
+            color: #1a1a1a;
+            transition: background-color 0.2s;
+        }
+        .btn:hover {
+            background-color: #fbbf24; /* amber-400 */
+        }
+        .copy-btn {
+            background-color: #374151; /* gray-700 */
+            color: #d1d5db; /* gray-300 */
+            border: 1px solid #4b5563; /* gray-600 */
+        }
+         .copy-btn:hover {
+            background-color: #4b5563; /* gray-600 */
+        }
+    </style>
+</head>
+<body class="h-full antialiased">
+    <div class="flex flex-col min-h-screen max-w-5xl mx-auto p-4 md:p-8 space-y-8">
+        <header class="text-center">
+            <h1 class="text-4xl md:text-5xl font-bold font-serif text-amber-400">The Library of Babel</h1>
+            <p class="mt-4 max-w-3xl mx-auto text-gray-400">
+                "If completed, it would contain every possible combination of 1,312,000 characters... every book that ever has been written, and every book that ever could be."
+            </p>
+        </header>
+
+        <main class="flex-grow">
+            <!-- Tabs -->
+            <div class="mb-6 border-b border-gray-700">
+                <nav class="flex space-x-4" aria-label="Tabs">
+                    <button id="tab-search" class="px-3 py-2 font-medium text-sm rounded-t-md border-b-2 tab-active">Search</button>
+                    <button id="tab-browse" class="px-3 py-2 font-medium text-sm rounded-t-md border-b-2 border-transparent text-gray-400 hover:text-amber-400">Browse</button>
+                    <button id="tab-find" class="px-3 py-2 font-medium text-sm rounded-t-md border-b-2 border-transparent text-gray-400 hover:text-amber-400">Find by Number</button>
+                </nav>
+            </div>
+
+            <!-- Panels -->
+            <div id="panel-search">
+                <form id="search-form" class="space-y-4">
+                    <h2 class="text-2xl font-serif text-amber-500">Search for a passage</h2>
+                     <p class="text-gray-400">Enter up to 3200 characters of text. The library contains every possible page, so yours is in here somewhere.</p>
+                    <div>
+                        <label for="search-query" class="block text-sm font-medium text-gray-300">Your Text:</label>
+                        <div class="relative mt-1">
+                            <textarea id="search-query" name="query" rows="5" class="block w-full rounded-md shadow-sm p-2" placeholder="The universe (which others call the Library)..."></textarea>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button type="submit" class="btn font-bold py-2 px-4 rounded-md">Search</button>
+                        <button type="button" class="copy-btn py-2 px-4 rounded-md text-sm" data-copy-target="#search-query">Copy Your Text</button>
+                    </div>
+                </form>
+                <div id="search-result" class="mt-6 p-4 bg-gray-800/50 rounded-lg hidden"></div>
+            </div>
+
+            <div id="panel-browse" class="hidden">
+                 <form id="browse-form" class="space-y-4">
+                    <h2 class="text-2xl font-serif text-amber-500">Browse by Location</h2>
+                     <p class="text-gray-400">Navigate the library by its unique addressing system: hexagon, wall, shelf, volume, and page.</p>
+                    <div>
+                        <label for="browse-hex" class="block text-sm font-medium text-gray-300">Hexagon Name (any text):</label>
+                        <input type="text" id="browse-hex" name="hex" value="askew" class="mt-1 block w-full rounded-md shadow-sm p-2">
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                            <label for="browse-wall" class="block text-sm font-medium text-gray-300">Wall (1-4):</label>
+                            <input type="number" id="browse-wall" name="wall" value="2" min="1" max="4" class="mt-1 block w-full rounded-md shadow-sm p-2">
+                        </div>
+                        <div>
+                            <label for="browse-shelf" class="block text-sm font-medium text-gray-300">Shelf (1-5):</label>
+                            <input type="number" id="browse-shelf" name="shelf" value="3" min="1" max="5" class="mt-1 block w-full rounded-md shadow-sm p-2">
+                        </div>
+                        <div>
+                            <label for="browse-volume" class="block text-sm font-medium text-gray-300">Volume (01-32):</label>
+                            <input type="text" id="browse-volume" name="volume" value="04" class="mt-1 block w-full rounded-md shadow-sm p-2">
+                        </div>
+                        <div>
+                            <label for="browse-page" class="block text-sm font-medium text-gray-300">Page (1-410):</label>
+                            <input type="number" id="browse-page" name="page" value="5" min="1" max="410" class="mt-1 block w-full rounded-md shadow-sm p-2">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn font-bold py-2 px-4 rounded-md">Go to Page</button>
+                </form>
+                 <div id="browse-result-container" class="mt-6 hidden">
+                    <h3 class="text-xl font-serif mb-2">Location: <code id="result-address" class="text-amber-400 bg-gray-800/50 p-1 rounded-md"></code></h3>
+                    <div id="browse-result" class="p-4 bg-gray-800/50 rounded-lg font-serif babel-page"></div>
+                </div>
+            </div>
+
+            <div id="panel-find" class="hidden">
+                <form id="find-form" class="space-y-4">
+                    <h2 class="text-2xl font-serif text-amber-500">Find Text by Number</h2>
+                     <p id="find-prompt" class="text-gray-400">Enter a numerical representation to convert it back to text.</p>
+                    <div>
+                        <label for="find-query" class="block text-sm font-medium text-gray-300">Numerical Value:</label>
+                         <div class="relative mt-1">
+                            <textarea id="find-query" name="query" rows="5" class="block w-full rounded-md shadow-sm p-2" placeholder="Paste the long number here..."></textarea>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button type="submit" class="btn font-bold py-2 px-4 rounded-md">Convert to Text</button>
+                        <button type="button" class="copy-btn py-2 px-4 rounded-md text-sm" data-copy-target="#find-query">Copy Number</button>
+                    </div>
+                </form>
+                <div id="find-result" class="mt-6 p-4 bg-gray-800/50 rounded-lg hidden"></div>
+                <div id="copy-converted-container" class="mt-4 hidden">
+                     <button type="button" class="btn font-bold py-2 px-4 rounded-md w-full copy-btn" data-copy-target="#converted-text">Copy Converted Passage</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CONSTANTS ---
+            const CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789 ,.!?:;()-/'\"‘’“”";
+            const PAGE_CHAR_COUNT = 3200;
+
+            // --- DOM ELEMENTS ---
+            const mainElement = document.querySelector('main');
+            const tabSearch = document.getElementById('tab-search');
+            const tabBrowse = document.getElementById('tab-browse');
+            const tabFind = document.getElementById('tab-find');
+            const panelSearch = document.getElementById('panel-search');
+            const panelBrowse = document.getElementById('panel-browse');
+            const panelFind = document.getElementById('panel-find');
+            
+            const searchForm = document.getElementById('search-form');
+            const searchResult = document.getElementById('search-result');
+            
+            const browseForm = document.getElementById('browse-form');
+            const browseResultContainer = document.getElementById('browse-result-container');
+            const browseResult = document.getElementById('browse-result');
+            const resultAddress = document.getElementById('result-address');
+
+            const findForm = document.getElementById('find-form');
+            const findQuery = document.getElementById('find-query');
+            const findResult = document.getElementById('find-result');
+            const findPrompt = document.getElementById('find-prompt');
+            const copyConvertedContainer = document.getElementById('copy-converted-container');
+
+            // --- ON LOAD ---
+            findPrompt.textContent = `Enter a base-${CHARACTERS.length} numerical representation to convert it back to text.`;
+
+            // --- TAB LOGIC ---
+            function showPanel(panelToShow) {
+                [panelSearch, panelBrowse, panelFind].forEach(p => p.classList.add('hidden'));
+                [tabSearch, tabBrowse, tabFind].forEach(t => t.classList.remove('tab-active', 'text-amber-500'));
+                
+                panelToShow.classList.remove('hidden');
+                if (panelToShow === panelSearch) tabSearch.classList.add('tab-active');
+                if (panelToShow === panelBrowse) tabBrowse.classList.add('tab-active');
+                if (panelToShow === panelFind) tabFind.classList.add('tab-active');
+            }
+            tabSearch.addEventListener('click', () => showPanel(panelSearch));
+            tabBrowse.addEventListener('click', () => showPanel(panelBrowse));
+            tabFind.addEventListener('click', () => showPanel(panelFind));
+
+             // --- UTILITY FUNCTIONS ---
+            function copyToClipboard(text, button) {
+                // Use document.execCommand for broader compatibility, especially in iFrames.
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'absolute';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    button.textContent = 'Copied!';
+                    setTimeout(() => { 
+                        // Restore original text based on context
+                        if(button.dataset.copyTarget === '#search-query') button.textContent = 'Copy Your Text';
+                        else if (button.dataset.copyTarget === '#find-query') button.textContent = 'Copy Number';
+                        else if (button.dataset.copyTarget === '#numerical-value') button.textContent = 'Copy Number';
+                        else if (button.dataset.copyTarget === '#converted-text') button.textContent = 'Copy Converted Passage';
+                        else button.textContent = 'Copy';
+                    }, 2000);
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                    button.textContent = 'Error';
+                     setTimeout(() => { 
+                        if(button.dataset.copyTarget === '#search-query') button.textContent = 'Copy Your Text';
+                        else if (button.dataset.copyTarget === '#find-query') button.textContent = 'Copy Number';
+                         else if (button.dataset.copyTarget === '#numerical-value') button.textContent = 'Copy Number';
+                        else if (button.dataset.copyTarget === '#converted-text') button.textContent = 'Copy Converted Passage';
+                        else button.textContent = 'Copy';
+                     }, 2000);
+                }
+                document.body.removeChild(textarea);
+            }
+
+            // --- CORE BABEL ALGORITHM (from babel-master/src/babel.ts) ---
+
+            /** MurmurHash3 implementation */
+            function anmurmur3(key, seed) {
+                let remainder, bytes, h1, h1b, c1, c2, k1;
+                remainder = key.length & 3;
+                bytes = key.length - remainder;
+                h1 = seed;
+                c1 = 0xcc9e2d51;
+                c2 = 0x1b873593;
+                let i = 0;
+                while (i < bytes) {
+                    k1 = (key.charCodeAt(i) & 0xff) | ((key.charCodeAt(++i) & 0xff) << 8) | ((key.charCodeAt(++i) & 0xff) << 16) | ((key.charCodeAt(++i) & 0xff) << 24);
+                    ++i;
+                    k1 = ((((k1 & 0xffff) * c1) + ((((k1 >>> 16) * c1) & 0xffff) << 16))) & 0xffffffff;
+                    k1 = (k1 << 15) | (k1 >>> 17);
+                    k1 = ((((k1 & 0xffff) * c2) + ((((k1 >>> 16) * c2) & 0xffff) << 16))) & 0xffffffff;
+                    h1 ^= k1;
+                    h1 = (h1 << 13) | (h1 >>> 19);
+                    h1b = ((((h1 & 0xffff) * 5) + ((((h1 >>> 16) * 5) & 0xffff) << 16))) & 0xffffffff;
+                    h1 = (((h1b & 0xffff) + 0x6b64) + ((((h1b >>> 16) + 0xe654) & 0xffff) << 16));
+                }
+                k1 = 0;
+                switch (remainder) {
+                    case 3: k1 ^= (key.charCodeAt(i + 2) & 0xff) << 16;
+                    case 2: k1 ^= (key.charCodeAt(i + 1) & 0xff) << 8;
+                    case 1: k1 ^= (key.charCodeAt(i) & 0xff);
+                    k1 = ((((k1 & 0xffff) * c1) + ((((k1 >>> 16) * c1) & 0xffff) << 16))) & 0xffffffff;
+                    k1 = (k1 << 15) | (k1 >>> 17);
+                    k1 = ((((k1 & 0xffff) * c2) + ((((k1 >>> 16) * c2) & 0xffff) << 16))) & 0xffffffff;
+                    h1 ^= k1;
+                }
+                h1 ^= key.length;
+                h1 ^= h1 >>> 16;
+                h1 = ((((h1 & 0xffff) * 0x85ebca6b) + ((((h1 >>> 16) * 0x85ebca6b) & 0xffff) << 16))) & 0xffffffff;
+                h1 ^= h1 >>> 13;
+                h1 = ((((h1 & 0xffff) * 0xc2b2ae35) + ((((h1 >>> 16) * 0xc2b2ae35) & 0xffff) << 16))) & 0xffffffff;
+                h1 ^= h1 >>> 16;
+                return h1 >>> 0;
+            }
+
+            /** Linear Congruential Generator (PRNG). */
+            function lcg(seed, times = 1) {
+                let state = seed;
+                for (let i = 0; i < times; i++) {
+                    state = (state * 214013 + 2531011) % 4294967296;
+                }
+                return state;
+            }
+
+            /** Generates the text for a given page at a specific address. */
+            function pagetotext(page, hex) {
+                let text = '';
+                let random = anmurmur3(hex, 32);
+                random = lcg(random, page);
+                for (let i = 0; i < PAGE_CHAR_COUNT; i++) {
+                    random = lcg(random);
+                    const charIndex = random % CHARACTERS.length;
+                    text += CHARACTERS[charIndex];
+                }
+                return text;
+            }
+
+            /** Converts a string to its BigInt representation. */
+            function str_to_base(str, base) {
+                const charMap = {};
+                for (let i = 0; i < CHARACTERS.length; i++) {
+                    charMap[CHARACTERS[i]] = BigInt(i);
+                }
+                let result = 0n;
+                const bigBase = BigInt(base);
+                for (let i = 0; i < str.length; i++) {
+                    if (charMap[str[i]] === undefined) {
+                        throw new Error(`Invalid character: '${str[i]}'`);
+                    }
+                    result = result * bigBase + charMap[str[i]];
+                }
+                return result;
+            }
+
+            /** Converts a BigInt representation back to a string. */
+            function base_to_str(numberStr, base) {
+                let bigNumber;
+                try {
+                    bigNumber = BigInt(numberStr);
+                } catch (e) {
+                    throw new Error("Invalid number format.");
+                }
+
+                const bigBase = BigInt(base);
+                if (bigNumber === 0n) return CHARACTERS[0];
+                let result = '';
+                while (bigNumber > 0n) {
+                    const remainder = bigNumber % bigBase;
+                    result = CHARACTERS[Number(remainder)] + result;
+                    bigNumber = bigNumber / bigBase;
+                }
+                return result;
+            }
+
+            // --- EVENT HANDLERS ---
+            browseForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(browseForm);
+                const hex = formData.get('hex');
+                const wall = parseInt(formData.get('wall'), 10);
+                const shelf = parseInt(formData.get('shelf'), 10);
+                let volume = formData.get('volume').toString().padStart(2, '0');
+                const page = parseInt(formData.get('page'), 10);
+                
+                const address = `${hex}:w${wall}:s${shelf}:v${volume}:p${page}`;
+                resultAddress.textContent = address;
+                
+                const pageText = pagetotext(page, hex);
+                browseResult.textContent = pageText;
+                browseResultContainer.classList.remove('hidden');
+            });
+            
+            searchForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const query = searchForm.query.value.toLowerCase();
+                
+                try {
+                    const numericalValue = str_to_base(query, CHARACTERS.length);
+                    searchResult.innerHTML = `
+                        <h3 class="text-xl font-serif text-amber-400 mb-2">Search Analysis</h3>
+                        <p class="mb-4">Your query has been converted to its base-${CHARACTERS.length} numerical representation:</p>
+                        <div class="relative">
+                            <code id="numerical-value" class="block bg-gray-900 p-2 rounded-md break-all text-sm">${numericalValue}</code>
+                        </div>
+                        <div class="mt-4 flex items-center space-x-2">
+                            <button class="btn text-sm py-1 px-3 rounded-md reverse-search-btn" data-number="${numericalValue}">Find Text from this Number</button>
+                            <button type="button" class="copy-btn py-1 px-3 rounded-md text-sm" data-copy-target="#numerical-value">Copy Number</button>
+                        </div>
+                        <hr class="border-gray-600 my-4">
+                        <p class="text-gray-400">Finding the location of this number requires an intensive search that is too demanding for a web browser. Please use the complete Node.js application (<code class="bg-gray-900 p-1 rounded-md">README.md</code>) to find the exact address.</p>
+                    `;
+                } catch (error) {
+                    searchResult.innerHTML = `
+                        <p class="text-red-400">
+                            <strong>Error: Your search contains an invalid character.</strong>
+                            <br>The library's alphabet only contains the following ${CHARACTERS.length} characters:
+                            <br>
+                            <code class="text-xs bg-gray-900 p-1 rounded-md inline-block mt-2">${CHARACTERS}</code>
+                        </p>`;
+                } finally {
+                    searchResult.classList.remove('hidden');
+                }
+            });
+
+            findForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                copyConvertedContainer.classList.add('hidden');
+                const query = findForm.query.value;
+                try {
+                    const textValue = base_to_str(query, CHARACTERS.length);
+                    findResult.innerHTML = `
+                        <h3 class="text-xl font-serif text-amber-400 mb-2">Converted Text</h3>
+                        <p id="converted-text" class="p-2 bg-gray-900 rounded-md font-serif whitespace-pre-wrap break-words">${textValue}</p>
+                    `;
+                    copyConvertedContainer.classList.remove('hidden');
+                } catch(error) {
+                    findResult.innerHTML = `<p class="text-red-400">Error: Could not convert number. Please ensure it contains only digits.</p>`;
+                } finally {
+                    findResult.classList.remove('hidden');
+                }
+            });
+
+            // Delegated event listener for all copy and reverse search buttons
+            mainElement.addEventListener('click', (e) => {
+                const button = e.target;
+                if (button && button.classList.contains('copy-btn')) {
+                    const targetSelector = button.getAttribute('data-copy-target');
+                    const targetElement = document.querySelector(targetSelector);
+                    if (targetElement) {
+                        const textToCopy = targetElement.value || targetElement.textContent;
+                        copyToClipboard(textToCopy, button);
+                    }
+                } else if (button && button.classList.contains('reverse-search-btn')) {
+                    const numberToFind = button.getAttribute('data-number');
+                    findQuery.value = numberToFind;
+                    showPanel(panelFind);
+                    findForm.dispatchEvent(new Event('submit', { cancelable: true }));
+                }
+            });
+
+            // Trigger initial browse to show some content
+            browseForm.dispatchEvent(new Event('submit', { cancelable: true }));
+        });
+    </script>
+</body>
+</html>
+
